@@ -54,12 +54,16 @@ function globalConvert_kcrm ($path, $parameters)
 
 function covertOrder_kcrm ($order, $source)
 {
+    
     global $woocommerce;
 
     // WC_Keycrm_Logger::add(sprintf("order data: %s", json_encode($order, JSON_UNESCAPED_UNICODE)));
 
     $order = json_decode($order, 1);
     $wcOrder = wc_get_order($order['externalId']);
+
+
+    
     WC_Keycrm_Logger::add(sprintf("order data: \n\n%s\n", json_encode($order, JSON_UNESCAPED_UNICODE)));
     WC_Keycrm_Logger::add(sprintf("wcOrder data: \n\n%s\n", json_encode($wcOrder->get_data(), JSON_UNESCAPED_UNICODE)));
     $wcItems = [];
@@ -80,10 +84,37 @@ function covertOrder_kcrm ($order, $source)
     }
     $address = !empty($wcOrder->get_shipping_address_1()) ? $wcOrder->get_shipping_address_1() : $wcOrder->get_billing_address_1();
     $address2 = $wcOrder->get_shipping_address_2();
+    $user_callback = isset($_POST['user-callback']) && $_POST['user-callback'] == 'on' ? 'Ні' : 'Так';
+    $order_comments = $wcOrder->get_customer_note() ? $wcOrder->get_customer_note() : '' ;
+    
+    $cart_items = WC()->cart->get_cart();
+    
+    // Initialize an empty array for the new data
+    $grav_array = array();
+
+    // Iterate through the cart items
+    foreach ($cart_items as $cart_item_key => $cart_item) {
+        // Get the product ID
+        $product_id = $cart_item['product_id'];
+
+        // Get the value of the custom field "inscr" (if it exists)
+        $inscr = isset($cart_item['inscr']) ? $cart_item['inscr'] : '';
+
+        // Get the value of another custom field "inscr_value" (if it exists)
+        $inscr_value = isset($cart_item['inscr_value']) ? $cart_item['inscr_value'] : '';
+
+        // Add a new entry to the array
+        $grav_array[] = array(
+            'product_id' => $product_id,
+            'inscr' => $inscr,
+            'inscr_value' => $inscr_value
+        );
+    }
+
 
     $kItems = [];
     $k_props = [];
-
+    $l = 0;
     foreach ($order['items'] as $itemKey => $item) {
         $itemProduct = wc_get_product($item['offer']['externalId']);
         // WC_Keycrm_Logger::add(sprintf("itemProduct: \n\n%s\n", json_encode($itemProduct->get_data(), JSON_UNESCAPED_UNICODE)));
@@ -122,14 +153,18 @@ function covertOrder_kcrm ($order, $source)
                 }
             }
         }
+
+        
         $kItems[$itemKey] = [
             'price' => $item['initialPrice'],
             // 'discount_percent' => $item['quantity'], #todo не найдено моделирования
             'discount_amount' => $item['discountManualAmount'],
             'quantity' => $item['quantity'],
             'name' => $item['productName'],
+            'comment' => $grav_array[$l]['inscr'] ? $grav_array[$l]['inscr_value'] : '',
             'picture' => substr(get_the_post_thumbnail_url($item['offer']['externalId']), 0, 4) === 'http' ? get_the_post_thumbnail_url($item['offer']['externalId']) : ($itemImage ? $itemImage : null)
         ];
+
         if ($itemProduct && $itemProduct->get_sku() != '') {
             $kItems[$itemKey]['sku'] = $itemProduct->get_sku(); // todo Нужно выводить в класс или в функцию отдельно вне модуля
         }
@@ -137,7 +172,11 @@ function covertOrder_kcrm ($order, $source)
             $kItems[$itemKey]['properties'] = $k_props;
         }
         $k_props = array();
+        $l++;
     }
+    
+
+
 
     $k_order = [
         'source_uuid' => $order['externalId'], //'4815162342',
@@ -147,7 +186,7 @@ function covertOrder_kcrm ($order, $source)
         'total_discount' => $order['discountManualAmount'], //30.5,
         'shipping_price' => $order['delivery']['cost'] ? $order['delivery']['cost'] : 0, //2.5,
         'manager_comment' => $order['managerComment'] ? $order['managerComment'] : '', //NULL,
-        'buyer_comment' => $order['customerComment'] ? $order['customerComment'] : '', //'Hello from buyer',
+        'buyer_comment' =>  $order_comments, //'Hello from buyer',
         // 'gift_message' => $order['id'], //'Happy Birthday Charlie',
         // 'is_gift' => $order['id'], //true,
         'ordered_at' => $order['createdAt'], //'2020-05-16 17:00:07',
@@ -184,6 +223,13 @@ function covertOrder_kcrm ($order, $source)
                 'status' => $wcOrder->get_total() > 0 ? 'not_paid' : 'paid',
             ]
         ],
+        'custom_fields' => [
+            [
+                'uuid' => 'OR_1001',
+                'value' =>  $user_callback
+            ]
+        ],
+        
     ];
     if (isset($order['delivery']['code'])) {
         $k_order['shipping']['delivery_service_id'] = (int)$order['delivery']['code'];
