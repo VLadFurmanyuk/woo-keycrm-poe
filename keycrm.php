@@ -5,7 +5,7 @@
  * Description: Integration plugin for WooCommerce & Keycrm.app
  * Author: KeyCRM.app
  * Author URI: https://keycrm.app/
- * Version: 1.0.14
+ * Version: 1.1.1
  * Text Domain: keycrm
  *
  * WC requires at least: 3.0
