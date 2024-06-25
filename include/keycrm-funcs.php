@@ -119,7 +119,11 @@ function covertOrder_kcrm ($order, $source)
     foreach ($order['items'] as $itemKey => $item) {
         $itemProduct = wc_get_product($item['offer']['externalId']);
         // WC_Keycrm_Logger::add(sprintf("itemProduct: \n\n%s\n", json_encode($itemProduct->get_data(), JSON_UNESCAPED_UNICODE)));
-
+        $stock_status = $itemProduct->get_stock_status();
+        $stock_status_text = 'В наявності';
+        if ($stock_status == 'onbackorder') {
+            $stock_status_text = 'Передзамовлення';
+        }
         $itemImage = false;
         if ($wcItems) {
 
@@ -164,14 +168,24 @@ function covertOrder_kcrm ($order, $source)
             $price_grav = 600;
             $name_grav = 'Тиснення повного імя\прізвища';
         }
-
+        
+        $comment_product = '';
+        if( $grav_array[$l]['inscr'] ) {
+            $comment_product = $name_grav . ': ' .$grav_array[$l]['inscr_value'] . '. ';
+            if ($stock_status == 'onbackorder') {
+                $comment_product .= 'Наявність товару: Передзамовлення. ';
+            }
+        } elseif ($stock_status == 'onbackorder') {
+            $comment_product = 'Наявність товару: Передзамовлення. ';
+        }
+        
         $kItems[$count] = [
             'price' => $item['initialPrice'] - $price_grav,
             // 'discount_percent' => $item['quantity'], #todo не найдено моделирования
             'discount_amount' => $item['discountManualAmount'],
             'quantity' => $item['quantity'],
             'name' => $item['productName'],
-            'comment' => $grav_array[$l]['inscr'] ? $grav_array[$l]['inscr_value'] : '',
+            'comment' => $comment_product,
             'picture' => substr(get_the_post_thumbnail_url($item['offer']['externalId']), 0, 4) === 'http' ? get_the_post_thumbnail_url($item['offer']['externalId']) : ($itemImage ? $itemImage : null)
         ];
 
