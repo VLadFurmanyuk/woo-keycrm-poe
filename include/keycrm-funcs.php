@@ -222,7 +222,7 @@ function covertOrder_kcrm ($order, $source)
     // die();
 
     $k_order = [
-        'source_uuid' => $order['externalId'] . 'T', //'4815162342',
+        'source_uuid' => $order['externalId'], //'4815162342',
         'source_id' => (int)$source, //11, //'4815162342',
         'status_id' => (int)$order['status'], //1,
         'promocode' => isset($cupon) && isset($cupon[0]) ? $cupon[0] : '', //'MERRYCHRISTMAS',
