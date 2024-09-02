@@ -138,16 +138,16 @@ function covertOrder_kcrm ($order, $source)
                         foreach ($wcItemMetaData as $attributeIndex => $attributeValue) {
                             $attributeValueData = $attributeValue->get_data();
 
-                            if (is_string($attributeValueData['value'])) {
-                                $k_props[] = [
-                                    'name' => $attributeValueData['key'],
-                                    'value' => $attributeValueData['value']
-                                ];
-                            } else if (function_exists('customPropertyHandler')) {
-                                $k_props = array_merge($k_props, customPropertyHandler($attributeValueData));
-                            } else {
-                                WC_Keycrm_Logger::add(sprintf("WARNING! Only STRING AttributeValueData is supported. Given: \n\n%s", json_encode($attributeValueData, JSON_UNESCAPED_UNICODE)));
-                            }
+                            // if (is_string($attributeValueData['value'])) {
+                            //     $k_props[] = [
+                            //         'name' => $attributeValueData['key'],
+                            //         'value' => $attributeValueData['value']
+                            //     ];
+                            // } else if (function_exists('customPropertyHandler')) {
+                            //     $k_props = array_merge($k_props, customPropertyHandler($attributeValueData));
+                            // } else {
+                            //     WC_Keycrm_Logger::add(sprintf("WARNING! Only STRING AttributeValueData is supported. Given: \n\n%s", json_encode($attributeValueData, JSON_UNESCAPED_UNICODE)));
+                            // }
                         }
                     }
                     if (wp_get_attachment_image_src($wcProduct->get_image_id(), 'full')) {
@@ -184,17 +184,17 @@ function covertOrder_kcrm ($order, $source)
             // 'discount_percent' => $item['quantity'], #todo не найдено моделирования
             'discount_amount' => $item['discountManualAmount'],
             'quantity' => $item['quantity'],
-            'name' => $item['productName'],
+            // 'name' => $item['productName'],
             'comment' => $comment_product,
-            'picture' => substr(get_the_post_thumbnail_url($item['offer']['externalId']), 0, 4) === 'http' ? get_the_post_thumbnail_url($item['offer']['externalId']) : ($itemImage ? $itemImage : null)
+            // 'picture' => substr(get_the_post_thumbnail_url($item['offer']['externalId']), 0, 4) === 'http' ? get_the_post_thumbnail_url($item['offer']['externalId']) : ($itemImage ? $itemImage : null)
         ];
 
         if ($itemProduct && $itemProduct->get_sku() != '') {
             $kItems[$count]['sku'] = $itemProduct->get_sku(); // todo Нужно выводить в класс или в функцию отдельно вне модуля
         }
-        if (!empty($k_props)) {
-            $kItems[$count]['properties'] = $k_props;
-        }
+        // if (!empty($k_props)) {
+        //     $kItems[$count]['properties'] = $k_props;
+        // }
         if($grav_array[$l]['inscr']){
             // print_r($grav_array[$count]['inscr'] );
             $count++;
@@ -206,13 +206,13 @@ function covertOrder_kcrm ($order, $source)
                     'quantity' => $item['quantity'],
                     'name' => $name_grav,
                     'comment' => $grav_array[$l]['inscr'] ? $grav_array[$l]['inscr_value'] : '',
-                    'picture' =>  null
+                    // 'picture' =>  null
                 ];
             
         }
 
 
-        $k_props = array();
+        // $k_props = array();
         $l++;
         $count++;
     }
@@ -222,7 +222,7 @@ function covertOrder_kcrm ($order, $source)
     // die();
 
     $k_order = [
-        'source_uuid' => $order['externalId'], //'4815162342',
+        'source_uuid' => $order['externalId'] . 'T', //'4815162342',
         'source_id' => (int)$source, //11, //'4815162342',
         'status_id' => (int)$order['status'], //1,
         'promocode' => isset($cupon) && isset($cupon[0]) ? $cupon[0] : '', //'MERRYCHRISTMAS',
