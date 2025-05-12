@@ -279,8 +279,8 @@ function covertOrder_kcrm ($order, $source)
 // echo '<pre>';
 // print_r($all_meta);
 // echo '</pre>';
-        print_r($k_order);
-    die();
+    //     print_r($k_order);
+    // die();
     if (isset($order['delivery']['code'])) {
         $k_order['shipping']['delivery_service_id'] = (int)$order['delivery']['code'];
     }
