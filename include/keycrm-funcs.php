@@ -248,14 +248,15 @@ function covertOrder_kcrm ($order, $source)
             'shipping_address_region' => $order['delivery']['address']['region'] ? $order['delivery']['address']['region'] : $wcOrder->get_shipping_state(),
             'shipping_address_zip' => $order['delivery']['address']['index'] ? $order['delivery']['address']['index'] : $wcOrder->get_shipping_postcode(),
             'shipping_receive_point' => $address. ' '. $address2,
+            'recipient_phone' => $wcOrder->get_shipping_phone() ?: $wcOrder->get_billing_phone(),
         ],
-        //        'marketing' => [ #todo не реализовано
-        //            'utm_source' => '',
-        //            'utm_medium' => '',
-        //            'utm_campaign' => '',
-        //            'utm_term' => '',
-        //            'utm_content' => '',
-        //        ],
+        'marketing' => [
+            'utm_source' => $wcOrder->get_meta('_wc_order_attribution_utm_source') ?: '',
+            'utm_medium' => $wcOrder->get_meta('_wc_order_attribution_utm_medium') ?: '',
+            'utm_campaign' => $wcOrder->get_meta('_wc_order_attribution_utm_campaign') ?: '',
+            'utm_term' => $wcOrder->get_meta('_wc_order_attribution_utm_term') ?: '',
+            'utm_content' => $wcOrder->get_meta('_wc_order_attribution_utm_content') ?: '',
+        ],
         'products' => $kItems,
         'payments' => [
             [
@@ -274,6 +275,12 @@ function covertOrder_kcrm ($order, $source)
         ],
         
     ];
+// $all_meta = $wcOrder->get_meta_data();
+// echo '<pre>';
+// print_r($all_meta);
+// echo '</pre>';
+        print_r($k_order);
+    die();
     if (isset($order['delivery']['code'])) {
         $k_order['shipping']['delivery_service_id'] = (int)$order['delivery']['code'];
     }
