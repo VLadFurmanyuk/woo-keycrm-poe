@@ -86,7 +86,7 @@ function covertOrder_kcrm ($order, $source)
     $address2 = $wcOrder->get_shipping_address_2();
     $user_callback = isset($_POST['user-callback']) && $_POST['user-callback'] == 'on' ? 'Ні' : 'Так';
     $order_comments = $wcOrder->get_customer_note() ? $wcOrder->get_customer_note() : '' ;
-    
+    $mush_ref = $wcOrder->get_meta('_mush_ref') ?: '-';
     $cart_items = WC()->cart->get_cart();
     
     // Initialize an empty array for the new data
@@ -270,17 +270,24 @@ function covertOrder_kcrm ($order, $source)
         'custom_fields' => [
             [
                 'uuid' => 'OR_1001',
-                'value' =>  $user_callback
-            ]
+                'value' =>  $user_callback,
+            ], 
+            [
+                'uuid' => 'OR_1005',
+                'value' => $mush_ref,
+            ],
         ],
         
     ];
 // $all_meta = $wcOrder->get_meta_data();
 // echo '<pre>';
-// print_r($all_meta);
+// print_r($mush_ref);
+
+
 // echo '</pre>';
-    //     print_r($k_order);
-    // die();
+//         print_r($k_order);
+//     die();
+    
     if (isset($order['delivery']['code'])) {
         $k_order['shipping']['delivery_service_id'] = (int)$order['delivery']['code'];
     }
