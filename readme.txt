@@ -1,52 +1,19 @@
-=== Woocommerce Keycrm.app ===
-Contributors: Keycrm.app
-Donate link: http://Keycrm.app/
-Tags: Интеграция, Keycrm.app
-Requires PHP: 5.3
-Requires at least: 5.3
-Tested up to: 5.7.2
-Stable tag: 4.3.1
-License: GPLv1 or later
-License URI: http://www.gnu.org/licenses/gpl-1.0.html
+# Description of New Functionality in the woo-keycrm-poe Plugin
+The woo-keycrm-poe plugin has been updated to enhance integration between WooCommerce and KeyCRM. Below are the key new features:
 
-## Описание
+## 1. Support for Referral Codes (_mush_ref):
+- Added support for the custom field OR_1005, which transfers the referral code (_mush_ref) from WooCommerce to KeyCRM.
+- Enables tracking of order sources for marketing analysis.
 
-Передача заказов из WooCommerce в KeyCRM
+## 2. Improved Handling of Custom Fields:
+- Added the OR_1001 field for callback preferences (Yes/No) and OR_1005 for referral codes.
+- Provides flexibility for transmitting business-specific data to KeyCRM.
 
-## Установка
+## 3. Enhanced Engraving Support:
+- Automatically adds products with engraving (inscr, inscr_value) to the KeyCRM order with appropriate pricing (300 or 600) and comments.
+- Includes product availability status (e.g., "Pre-order").
 
-1. Скопировать каталог woo-keycrm в папку plugins Вашего сайта, активировать плагин в админпанели сайта. (Или загрузить через Плагины - Загрузить новый).
-2. Ввести API ключ из KeyCRM. Сохранить и обновить страницу(!). 
-3. Настроить соответствия справочников.
+## 4. Flexibility with Custom Configurations:
+- Supports the inclusion of a custom-property-handler.php file for additional processing of product attributes.
 
-## Кастомизация
-
-  Если вы используете кастомные плагины для свойств товаров, то нужно написать свой обработчик этих свойств, чтобы они в нужном Вам виде попадали в KeyCRM. Для этого добавьте файл `custom-property-handler.php` в корень плагина.
-  Внутри должна быть одна функция - `customPropertyHandler`, которая на вход получает объект-свойство товара, а на выходе должен вернуть массив(!) объектов:
-```
-function customPropertyHandler($attributes) {
-  // $attributes is an object like
-  // [
-  //  id: Number,
-  //  key: "KeyName",
-  //  value: "KeyValue" // here your custom property, which you need to parse
-  // ]
-  
-  // do something
-
-  // return // array like:
-  /* [
-    {
-      name: "Размер",
-      value: "XL"
-    },
-    {
-      name: "Цвет",
-      value: "Красный"
-    }
-  ] */
-}
-```
-
-## Подробная инструкция
-
+These enhancements make the plugin a more effective tool for synchronizing orders and analyzing data between WooCommerce and KeyCRM.
